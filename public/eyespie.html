@@ -451,6 +451,7 @@
         <!-- Leg finished: baked pie + your time -->
         <div id="doneOverlay" class="hidden absolute inset-0 bg-[#24344D]/90 flex flex-col items-center justify-center gap-3 z-10">
           <div id="donePie" class="done-pop w-44 h-44"></div>
+        <div id="doneSad" class="hidden done-pop text-6xl font-black" style="font-family:'Fredoka',sans-serif;">😢</div>
           <div id="doneTime" class="done-pop text-6xl font-black text-[#EFECE6]" style="font-family:'Fredoka',sans-serif;">0.0s</div>
           <div id="doneMsg" class="hidden done-pop text-3xl font-black text-[#E5B363]" style="font-family:'Fredoka',sans-serif;">You found everything!</div>
           <button id="newPageBtn" class="hidden px-6 py-3 rounded-2xl bg-[#E5B363] text-[#2B1D16] font-black text-xl uppercase shadow-lg border-b-4 border-[#D69847] active:translate-y-0.5 transition" onclick="newSoloPage()">NEW PAGE ▶</button>
@@ -808,6 +809,24 @@
           return;
         }
 
+        if (type === "lose") {
+          // minor descending arpeggio: E → D → C → Bb
+          [659.25, 587.33, 523.25, 466.16].forEach((f, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.type = "triangle";
+            o.frequency.setValueAtTime(f, now + i * 0.11);
+            g.gain.setValueAtTime(0.0001, now + i * 0.11);
+            g.gain.exponentialRampToValueAtTime(0.2, now + i * 0.11 + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.3);
+            o.start(now + i * 0.11);
+            o.stop(now + i * 0.11 + 0.32);
+          });
+          return;
+        }
+
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.connect(gain);
@@ -853,6 +872,8 @@
      ********************************************************************/
     const TARGETS_PER_ROUND = 5;   // a pie has 5 slices: find 5 things to bake it
     const HINT_MS = 8000;          // no find for this long -> the target glows
+    const MAX_WRONG = 5;           // wrong taps allowed per hunt before it ends
+    const LOCKOUT_MS = 2000;       // lock the board this long after the limit
 
     // Easy = few, BIG, mostly upright. Medium/Hard = the original crowded boards.
     const DENSITY = {
@@ -892,10 +913,12 @@
 
       timerInterval: null,
       flowTimer: null,
+      lockoutTimer: null,
       hintTimer: null,
       speakTimer: null,
       huntStartTs: 0,
-      wrongTapStreak: 0
+      wrongTapStreak: 0,
+      wrongTapCount: 0
     };
 
     function otherPlayer(n) { return n === 1 ? 2 : 1; }
@@ -1438,11 +1461,12 @@
     /* ---------- the hunt ---------- */
      function beginHunt() {
        clearActiveTimer();
-       state.phase = "hunting";
-       state.found = 0;
-       state.wrongTapStreak = 0;
+        state.phase = "hunting";
+        state.found = 0;
+        state.wrongTapStreak = 0;
+        state.wrongTapCount = 0;
 
-       document.getElementById("hudPlayerTag").textContent = `P${state.hunter}`;
+        document.getElementById("hudPlayerTag").textContent = `P${state.hunter}`;
        document.getElementById("hudPickBox").classList.add("hidden");
        document.getElementById("hudHuntBox").classList.remove("hidden");
        document.getElementById("clockBox").classList.remove("hidden");
@@ -1466,11 +1490,12 @@
        document.getElementById("doneTime").classList.remove("hidden");
        generateAndRenderSvgJumble();
        state.targetUids = shuffleArray(state.boardItems).map(it => it.uid);
-       state.phase = "hunting";
-       state.found = 0;
-       state.wrongTapStreak = 0;
+        state.phase = "hunting";
+        state.found = 0;
+        state.wrongTapStreak = 0;
+        state.wrongTapCount = 0;
 
-       document.getElementById("hudPlayerTag").textContent = "SOLO";
+        document.getElementById("hudPlayerTag").textContent = "SOLO";
        document.getElementById("hudPickBox").classList.add("hidden");
        document.getElementById("hudHuntBox").classList.remove("hidden");
        document.getElementById("clockBox").classList.add("hidden");
@@ -1485,14 +1510,31 @@
      }
 
      function finishSolo() {
-       clearActiveTimer();
-       state.phase = "soloDone";
-       playTone("win");
-       document.getElementById("donePie").innerHTML = "";
-       document.getElementById("doneTime").classList.add("hidden");
-       document.getElementById("doneMsg").classList.remove("hidden");
-       document.getElementById("newPageBtn").classList.remove("hidden");
-       document.getElementById("doneOverlay").classList.remove("hidden");
+        clearActiveTimer();
+        state.phase = "soloDone";
+        if (state.found < 3) playTone("lose"); else playTone("win");
+        const elapsed = performance.now() - state.huntStartTs;
+        const pieEl = document.getElementById("donePie");
+        const sadEl = document.getElementById("doneSad");
+        const timeEl = document.getElementById("doneTime");
+        const msgEl = document.getElementById("doneMsg");
+        pieEl.innerHTML = "";
+        sadEl.classList.add("hidden");
+        timeEl.classList.add("hidden");
+        msgEl.classList.add("hidden");
+        if (state.found === 0) {
+          sadEl.classList.remove("hidden");
+        } else {
+          pieEl.innerHTML = pieSvg(state.found, state.found >= state.targetUids.length);
+          timeEl.textContent = fmtTime(elapsed);
+          timeEl.classList.remove("hidden");
+        }
+        if (state.wrongTapCount > 0) {
+          msgEl.textContent = "do better";
+          msgEl.classList.remove("hidden");
+        }
+        document.getElementById("newPageBtn").classList.remove("hidden");
+        document.getElementById("doneOverlay").classList.remove("hidden");
      }
 
      function newSoloPage() {
@@ -1601,7 +1643,21 @@
       } else {
         playTone("wrong");
         spawnSvgRing(item.cx, item.cy, "#C9252D", 300);
+        spawnShock(item.cx, item.cy);
         state.wrongTapStreak++;
+        state.wrongTapCount++;
+        clearHint();
+        if (state.wrongTapCount >= MAX_WRONG) {
+          if (state.lockoutTimer) return;
+          state.phase = "locked";
+          state.lockoutTimer = setTimeout(() => {
+            state.lockoutTimer = null;
+            state.phase = "hunting";
+            if (state.mode === "solo") finishSolo();
+            else finishLeg();
+          }, LOCKOUT_MS);
+          return;
+        }
         if (state.wrongTapStreak >= 3) showHint();   // stuck? help, don't punish
       }
     }
@@ -1636,17 +1692,88 @@
       return c;
     }
 
+    function spawnShock(cx, cy) {
+      const fb = document.getElementById("feedbackLayer");
+      const ns = "http://www.w3.org/2000/svg";
+      const g = document.createElementNS(ns, "g");
+      const pts = jagShock(cx - 20, cy - 40, cx + 20, cy + 40, 5, 60);
+      addShockPath(g, pts, 10, 0.3, "#E5B363");
+      addShockPath(g, pts, 4, 0.85, "#bae6fd");
+      addShockPath(g, pts, 1.6, 1, "#ffffff");
+      const forks = 4;
+      for (let f = 0; f < forks; f++) {
+        const base = pts[Math.floor(Math.random() * pts.length)];
+        const ang = Math.random() * Math.PI * 2;
+        const len = 40 + Math.random() * 70;
+        const seg = jagShock(base[0], base[1], base[0] + Math.cos(ang) * len, base[1] + Math.sin(ang) * len, 4, 30);
+        addShockPath(g, seg, 3, 0.55, "#7dd3fc");
+        addShockPath(g, seg, 1, 0.9, "#ffffff");
+      }
+      fb.appendChild(g);
+      setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 800);
+    }
+
+    function jagShock(x1, y1, x2, y2, depth, spread) {
+      let pts = [[x1, y1], [x2, y2]];
+      for (let d = 0; d < depth; d++) {
+        const next = [pts[0]];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i], b = pts[i + 1];
+          const dx = b[0] - a[0], dy = b[1] - a[1];
+          const len = Math.hypot(dx, dy) || 1;
+          const off = (Math.random() - 0.5) * spread / (d + 1);
+          next.push([(a[0] + b[0]) / 2 - dy / len * off, (a[1] + b[1]) / 2 + dx / len * off]);
+          next.push(b);
+        }
+        pts = next;
+      }
+      return pts;
+    }
+
+    function pathOfShock(pts) {
+      return 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L');
+    }
+
+    function addShockPath(g, pts, w, op, col) {
+      const ns = "http://www.w3.org/2000/svg";
+      const p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', pathOfShock(pts));
+      p.setAttribute('stroke-width', w);
+      p.setAttribute('stroke-opacity', op);
+      p.setAttribute('stroke', col);
+      p.setAttribute('fill', 'none');
+      p.setAttribute('stroke-linecap', 'round');
+      p.setAttribute('stroke-linejoin', 'round');
+      g.appendChild(p);
+    }
+
     function finishLeg() {
       const elapsed = performance.now() - state.huntStartTs;
       clearActiveTimer();
       state.phase = "legDone";
       state.times[state.hunter] = elapsed;
       updateClockText(elapsed);
-      playTone("win");
+      if (state.found < 3) playTone("lose"); else playTone("win");
 
-      // big baked pie + your time
-      document.getElementById("donePie").innerHTML = pieSvg(TARGETS_PER_ROUND, false);
-      document.getElementById("doneTime").textContent = fmtTime(elapsed);
+      const pieEl = document.getElementById("donePie");
+      const sadEl = document.getElementById("doneSad");
+      const timeEl = document.getElementById("doneTime");
+      const msgEl = document.getElementById("doneMsg");
+      pieEl.innerHTML = "";
+      sadEl.classList.add("hidden");
+      timeEl.classList.add("hidden");
+      msgEl.classList.add("hidden");
+      if (state.found === 0) {
+        sadEl.classList.remove("hidden");
+      } else {
+        pieEl.innerHTML = pieSvg(state.found, false);
+        timeEl.textContent = fmtTime(elapsed);
+        timeEl.classList.remove("hidden");
+      }
+      if (state.wrongTapCount > 0) {
+        msgEl.textContent = "do better";
+        msgEl.classList.remove("hidden");
+      }
       document.getElementById("doneOverlay").classList.remove("hidden");
 
       state.flowTimer = setTimeout(() => {
@@ -1702,6 +1829,7 @@
       stopSpeaking();
       if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
       if (state.flowTimer) { clearTimeout(state.flowTimer); state.flowTimer = null; }
+      if (state.lockoutTimer) { clearTimeout(state.lockoutTimer); state.lockoutTimer = null; }
       clearHint();
       stopMoving();
     }
