@@ -14,6 +14,20 @@ html, body {
 	overflow: hidden;
 }
 
+#braid-keyboard-input {
+	position: fixed;
+	left: 1px;
+	bottom: 1px;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	border: 0;
+	margin: 0;
+	font-size: 16px;
+	opacity: 0.02;
+	z-index: 1;
+}
+
 #canvas {
 	display: block;
 	width: 100%;
@@ -105,6 +119,7 @@ body {
 		
 	</head>
 	<body>
+		<input id="braid-keyboard-input" type="text" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Braid word entry">
 		<canvas id="canvas" tabindex="0">
 			Your browser does not support the canvas tag.
 		</canvas>
@@ -139,7 +154,7 @@ window.fetch = async (input, init) => {
 	const body = compressed.body.pipeThrough(new DecompressionStream('gzip'));
 	return new Response(body, { status: compressed.status, statusText: compressed.statusText, headers });
 };
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":4255204,"index.wasm":10084297},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":4257284,"index.wasm":10084297},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
