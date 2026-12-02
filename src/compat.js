@@ -65,6 +65,7 @@ f = { el: el, ready: false, queue: [], meta: meta };
     if (f.el.parentNode !== stageRoot) stageRoot.appendChild(f.el);
     f.el.classList.remove('hidden');
     f.el.focus();
+    f.el.contentWindow?.focus();
     stageRoot.classList.remove('stage-idle');
     openId = meta.id;
     document.body.classList.add('focus-mode');
