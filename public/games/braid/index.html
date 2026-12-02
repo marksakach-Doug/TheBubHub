@@ -140,6 +140,9 @@ body {
 // exported WASM so Godot can instantiate it under its normal .wasm URL.
 const canvas = document.getElementById('canvas');
 canvas.addEventListener('pointerdown', () => canvas.focus());
+function grabFocus() { window.focus(); canvas.focus(); }
+window.addEventListener('load', grabFocus);
+window.addEventListener('visibilitychange', function () { if (!document.hidden) grabFocus(); });
 const originalFetch = window.fetch.bind(window);
 window.fetch = async (input, init) => {
 	const requestUrl = new URL(input instanceof Request ? input.url : input, window.location.href);

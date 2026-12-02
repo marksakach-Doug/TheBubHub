@@ -64,6 +64,7 @@ f = { el: el, ready: false, queue: [], meta: meta };
     // parenthood in case anything upstream moved them.
     if (f.el.parentNode !== stageRoot) stageRoot.appendChild(f.el);
     f.el.classList.remove('hidden');
+    f.el.focus();
     stageRoot.classList.remove('stage-idle');
     openId = meta.id;
     document.body.classList.add('focus-mode');
