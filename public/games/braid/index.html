@@ -138,11 +138,11 @@ body {
 		<script>
 // Cloudflare Workers caps individual assets at 25 MiB. Stream-decompress the
 // exported WASM so Godot can instantiate it under its normal .wasm URL.
-const canvas = document.getElementById('canvas');
-function grabFocus() { window.focus(); canvas.focus(); }
-canvas.addEventListener('pointerdown', grabFocus);
-window.addEventListener('load', grabFocus);
-window.addEventListener('visibilitychange', function () { if (!document.hidden) grabFocus(); });
+document.addEventListener('mousedown', (e) => {
+	if (document.activeElement && document.activeElement.id === 'braid-keyboard-input') {
+		e.preventDefault();
+	}
+});
 const originalFetch = window.fetch.bind(window);
 window.fetch = async (input, init) => {
 	const requestUrl = new URL(input instanceof Request ? input.url : input, window.location.href);
