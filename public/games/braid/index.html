@@ -139,14 +139,10 @@ body {
 // Cloudflare Workers caps individual assets at 25 MiB. Stream-decompress the
 // exported WASM so Godot can instantiate it under its normal .wasm URL.
 const canvas = document.getElementById('canvas');
-function grabFocus() { window.focus(); document.body.focus(); canvas.focus(); }
+function grabFocus() { window.focus(); canvas.focus(); }
 canvas.addEventListener('pointerdown', grabFocus);
 window.addEventListener('load', grabFocus);
 window.addEventListener('visibilitychange', function () { if (!document.hidden) grabFocus(); });
-setTimeout(grabFocus, 0);
-setTimeout(grabFocus, 100);
-setTimeout(grabFocus, 500);
-document.body.addEventListener('click', grabFocus);
 const originalFetch = window.fetch.bind(window);
 window.fetch = async (input, init) => {
 	const requestUrl = new URL(input instanceof Request ? input.url : input, window.location.href);
