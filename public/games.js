@@ -61,7 +61,7 @@ window.BUB_GAMES = [
     icon: '🥧', desc: 'Spy the pie slice in the jumble and tap it before the clock runs out.' },
   //    { id: 'Humus', file: 'humus.html', title: 'Humus', players: '1-8', soloable: true, color: '#f4efe6', fill: true, disabled: true,
    // icon: '🍲', desc: 'Humanical Terraformation' },
-  { id: 'braid', file: 'braid.html', title: 'Braid', players: '2-4', color: '#a45f3b', soloable: true, height: 560,
+  { id: 'braid', file: 'games/braid/index.html', title: 'Braid', players: '2-4', color: '#a45f3b', soloable: true, fill: true,
     icon: '🧶', desc: 'Grow a braid of words one link at a time.' },
   { id: 'branches', file: 'branches.html', title: 'Branches', players: 'solo', color: '#8fbf9f', solo: true, fill: true, noRecord: true,
     icon: '🪾', desc: 'Click to grow, R to reset.' },
