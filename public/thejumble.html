@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Eyes Pie</title>
+  <title>The Jumble</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -129,7 +129,6 @@
     @keyframes donePop { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
     .hint-ring { animation: hintPulse .9s ease-in-out infinite; pointer-events: none; }
     @keyframes hintPulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
-    .sum-win { background: rgba(229,179,99,.18); border-color: var(--pie-gold) !important; }
 
     @keyframes ringPulse {
       0% { r: 16; opacity: 1; stroke-width: 8; }
@@ -169,108 +168,16 @@
   <main id="lobbyScreen" class="p-3 sm:p-5 pb-24">
     <div class="w-full max-w-md mx-auto flex flex-col items-center justify-start gap-3 sm:gap-4 py-2">
       
-      <!-- HERO: Custom SVG Replica of Attached Icon + Title ONLY -->
+      <!-- HERO: Welcome + logo + tagline -->
       <div class="flex flex-col items-center gap-1.5 sm:gap-2.5 shrink-0">
-        <div class="w-16 h-16 sm:w-24 sm:h-24 rounded-[26%] bg-[#24344D] border-4 border-[#314766] shadow-2xl overflow-hidden flex items-center justify-center relative">
-          <svg viewBox="0 0 200 200" class="w-full h-full">
-            <!-- Outer Navy Square & Slate Circle -->
-            <rect width="200" height="200" rx="44" fill="#24344D"/>
-            <circle cx="100" cy="106" r="78" fill="#314766"/>
-            
-            <!-- Cream Shirt & Shoulders -->
-            <path d="M26 200 C30 154 58 144 100 144 C142 144 170 154 174 200 Z" fill="#EFECE6"/>
-            <path d="M52 200 C56 172 64 164 68 160" stroke="#D5D0C5" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-            <path d="M148 200 C144 172 136 164 132 160" stroke="#D5D0C5" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-            
-            <!-- Neck & Collar -->
-            <rect x="83" y="130" width="34" height="22" rx="8" fill="#DDA982"/>
-            <path d="M74 144 Q100 160 126 144" fill="none" stroke="#D5D0C5" stroke-width="5" stroke-linecap="round"/>
-
-            <!-- Ears -->
-            <ellipse cx="49" cy="102" rx="9" ry="14" fill="#F2C6A0"/>
-            <ellipse cx="49" cy="102" rx="4.5" ry="8" fill="#DDA982"/>
-            <ellipse cx="151" cy="102" rx="9" ry="14" fill="#F2C6A0"/>
-            <ellipse cx="151" cy="102" rx="4.5" ry="8" fill="#DDA982"/>
-
-            <!-- Head -->
-            <path d="M52 84 C52 50 148 50 148 84 C150 124 132 144 100 144 C68 144 50 124 52 84 Z" fill="#F2C6A0"/>
-
-            <!-- Spiky Dark Brown Hair -->
-            <path d="M51 90 C48 70 52 58 55 54 L46 47 L66 46 L62 35 L82 40 L94 24 L100 35 L108 20 L118 39 L140 33 L135 46 L154 49 L144 56 C148 66 150 78 149 90 C146 72 136 62 128 58 C110 64 86 64 70 58 C60 64 54 74 51 90 Z" fill="#2B1D16"/>
-            <path d="M76 47 Q90 40 103 44" stroke="#53392D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-            <path d="M110 44 Q122 40 132 48" stroke="#53392D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-
-            <!-- Eyebrows -->
-            <path d="M60 72 Q76 69 92 75" stroke="#2B1D16" stroke-width="6.5" stroke-linecap="round" fill="none"/>
-            <path d="M108 71 Q124 63 138 72" stroke="#2B1D16" stroke-width="6.5" stroke-linecap="round" fill="none"/>
-
-            <!-- Blush Cheeks -->
-            <ellipse cx="67" cy="116" rx="10" ry="6" fill="#E59882" opacity="0.75"/>
-            <ellipse cx="133" cy="114" rx="10" ry="6" fill="#E59882" opacity="0.75"/>
-
-            <!-- LEFT PIE SLICE EYE -->
-            <g transform="translate(76, 95) rotate(-6)">
-              <!-- 3D Filling Side -->
-              <polygon points="-22,-2 0,18 22,-2 22,5 0,25 -22,5" fill="#D69847"/>
-              <polygon points="-21,0 0,20 21,0 21,4 0,24 -21,4" fill="#9E1B22"/>
-              <!-- Top Lattice Crust -->
-              <path d="M-23,-2 Q0,-18 23,-2 L0,19 Z" fill="#E5B363" stroke="#D69847" stroke-width="1.5"/>
-              <!-- Berry Lattice Cutouts -->
-              <polygon points="-10,-4 -4,-8 0,-4 -6,0" fill="#9E1B22"/>
-              <polygon points="4,-8 10,-4 6,0 0,-4" fill="#9E1B22"/>
-              <polygon points="-4,2 0,-1 4,2 0,6" fill="#9E1B22"/>
-              <!-- Crust Rim -->
-              <path d="M-23,-2 Q0,-17 23,-2" fill="none" stroke="#ECC37E" stroke-width="4" stroke-linecap="round"/>
-              <!-- Cherry & Green Stem -->
-              <circle cx="0" cy="-2" r="6.5" fill="#C9252D"/>
-              <circle cx="-2" cy="-4" r="1.8" fill="#F29B9E"/>
-              <path d="M0,-7 Q4,-16 11,-17" fill="none" stroke="#38B449" stroke-width="2.5" stroke-linecap="round"/>
-            </g>
-
-            <!-- RIGHT PIE SLICE EYE -->
-            <g transform="translate(125, 95) rotate(6)">
-              <polygon points="-22,-2 0,18 22,-2 22,5 0,25 -22,5" fill="#D69847"/>
-              <polygon points="-21,0 0,20 21,0 21,4 0,24 -21,4" fill="#9E1B22"/>
-              <path d="M-23,-2 Q0,-18 23,-2 L0,19 Z" fill="#E5B363" stroke="#D69847" stroke-width="1.5"/>
-              <polygon points="-10,-4 -4,-8 0,-4 -6,0" fill="#9E1B22"/>
-              <polygon points="4,-8 10,-4 6,0 0,-4" fill="#9E1B22"/>
-              <polygon points="-4,2 0,-1 4,2 0,6" fill="#9E1B22"/>
-              <path d="M-23,-2 Q0,-17 23,-2" fill="none" stroke="#ECC37E" stroke-width="4" stroke-linecap="round"/>
-              <circle cx="0" cy="-2" r="6.5" fill="#C9252D"/>
-              <circle cx="-2" cy="-4" r="1.8" fill="#F29B9E"/>
-              <path d="M0,-7 Q4,-16 11,-17" fill="none" stroke="#38B449" stroke-width="2.5" stroke-linecap="round"/>
-            </g>
-
-            <!-- Nose -->
-            <path d="M97 104 C93 114 97 118 105 115" fill="none" stroke="#8C583A" stroke-width="3" stroke-linecap="round"/>
-
-            <!-- Big Toothy Grin -->
-            <path d="M76 122 Q102 126 127 116 C124 134 110 140 96 139 C84 138 78 130 76 122 Z" fill="#FFFFFF" stroke="#2B1D16" stroke-width="4" stroke-linejoin="round"/>
-            <line x1="91" y1="124" x2="91" y2="137" stroke="#2B1D16" stroke-width="2.8"/>
-            <line x1="103" y1="123" x2="103" y2="138" stroke="#2B1D16" stroke-width="2.8"/>
-            <line x1="115" y1="120" x2="115" y2="135" stroke="#2B1D16" stroke-width="2.8"/>
-          </svg>
-        </div>
-
-        <h1 class="text-3xl sm:text-5xl font-bold tracking-wide text-[#EFECE6]" style="font-family: 'Fredoka', sans-serif;">
-          EYES <span class="text-[#E5B363]">PIE</span>
-        </h1>
+        <p class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.35em] text-[#E5B363]">Welcome to</p>
+        <h1 class="sr-only">The Jumble</h1>
+        <img src="TheJumbleLogo.jpeg" alt="The Jumble" class="w-24 sm:w-28 h-auto rounded-3xl border-4 border-[#314766] shadow-2xl" />
+        <p class="text-sm sm:text-base font-bold text-[#EFECE6]/70">(we got fun and games)</p>
       </div>
 
       <!-- COMPACT LOBBY CARD -->
       <div class="w-full bg-[#314766] border-2 border-[#435E85] rounded-3xl p-3.5 sm:p-5 shadow-2xl space-y-3 shrink-0">
-
-        <!-- Score pill: rounds won -->
-        <div class="flex items-center justify-between bg-[#24344D] px-3.5 py-1.5 sm:py-2 rounded-2xl border border-[#435E85]">
-          <div class="flex items-center gap-3 text-sm font-extrabold tracking-wide">
-            <span class="text-[#E5B363]">P1: <span id="lobbyP1Score">0</span></span>
-            <span class="text-[#435E85]">|</span>
-            <span class="text-[#F2C6A0]">P2: <span id="lobbyP2Score">0</span></span>
-          </div>
-          <button onclick="resetMatchScores()" title="Reset Score" class="text-xs font-bold text-[#EFECE6]/70 hover:text-[#EFECE6] px-2 py-0.5 rounded-lg bg-[#314766]">
-            ↺
-          </button>
-        </div>
 
         <!-- MY WORDS: berry shelf -->
         <button type="button" onclick="openShelf()" class="tile tile-on w-full h-12 text-lg" style="flex-direction:row; gap:10px; font-family:'Fredoka',sans-serif;">
@@ -327,28 +234,6 @@
           </div>
         </div>
 
-        <!-- PLAY: who picks the 5 things -->
-        <div class="space-y-2">
-          <div class="text-[11px] font-extrabold uppercase tracking-widest text-[#E5B363]">Play</div>
-          <div class="grid grid-cols-3 gap-2.5">
-            <button type="button" id="modeAutoBtn" onclick="setGameMode('auto')" class="tile py-2">
-              <span class="text-2xl leading-none">🎲</span>
-              <span class="text-sm">SURPRISE</span>
-              <span class="text-[11px] font-bold opacity-70">we pick</span>
-            </button>
-            <button type="button" id="modeHumanBtn" onclick="setGameMode('junebug')" class="tile py-2">
-              <span class="text-2xl leading-none">🐞</span>
-              <span class="text-sm">JUNEBUG</span>
-              <span class="text-[11px] font-bold opacity-70">friend picks</span>
-            </button>
-            <button type="button" id="modeSoloBtn" onclick="setGameMode('solo')" class="tile py-2">
-              <span class="text-2xl leading-none">🔍</span>
-              <span class="text-sm">SOLO</span>
-              <span class="text-[11px] font-bold opacity-70">just you</span>
-            </button>
-          </div>
-        </div>
-
         <!-- HOW MANY -->
         <div class="space-y-2">
           <div class="text-[11px] font-extrabold uppercase tracking-widest text-[#E5B363]">How many</div>
@@ -387,20 +272,7 @@
     </div>
   </main>
 
-  <!-- ==================== SCREEN 2: MINIMAL PASS OVERLAY ==================== -->
-  <section id="curtainScreen" class="hidden fixed inset-0 z-50 bg-[#24344D] flex flex-col items-center justify-center p-6 text-center">
-    <div class="max-w-xs w-full bg-[#314766] border-2 border-[#435E85] rounded-3xl p-6 shadow-2xl space-y-5">
-      <div id="curtainTitle" class="text-3xl font-black text-[#EFECE6] uppercase tracking-wide">
-        PASS TO P1
-      </div>
-      <div id="curtainSub" class="hidden text-base font-extrabold text-[#E5B363]"></div>
-      <button onclick="onCurtainConfirm()" class="w-full py-5 rounded-2xl bg-[#38B449] hover:bg-[#42c754] text-[#2A1B15] font-black text-3xl uppercase tracking-wider shadow-lg border-b-4 border-[#237A30] active:translate-y-0.5 transition">
-        GO!
-      </button>
-    </div>
-  </section>
-
-  <!-- ==================== SCREEN 3: ACTIVE GAMEPLAY & SVG JUMBLE ==================== -->
+  <!-- ==================== SCREEN 2: ACTIVE GAMEPLAY & SVG JUMBLE ==================== -->
   <section id="gameScreen" class="hidden flex-1 flex flex-col w-full max-w-4xl mx-auto p-1.5 sm:p-3 gap-1.5 sm:gap-2 h-full overflow-hidden">
     
     <!-- HUD: row 1 = back, who + pie, clock.  Row 2 = what to find (full width, never cut off) -->
@@ -411,7 +283,7 @@
           ✕
         </button>
         <div class="bg-[#24344D] pl-2.5 pr-1.5 py-0.5 rounded-xl border border-[#435E85] flex items-center gap-1.5">
-          <span id="hudPlayerTag" class="text-sm font-black text-[#E5B363]">P1</span>
+          <span id="hudPlayerTag" class="text-sm font-black text-[#E5B363]">SOLO</span>
           <span id="hudPie" class="block w-10 h-10"></span>
         </div>
       </div>
@@ -422,13 +294,6 @@
           <div id="hudCanonicalBadge" class="font-black flex flex-wrap items-center justify-center gap-x-2 text-center"></div>
         </div>
 
-        <!-- Junebug: pick 5 -->
-        <div id="hudPickBox" class="hidden bg-[#24344D] border-2 border-[#E5B363] px-3 py-1.5 rounded-xl flex items-center gap-3">
-          <span id="hudPickText" class="text-sm sm:text-base font-black text-[#E5B363] uppercase">PICK 5</span>
-          <button id="pickDoneBtn" onclick="finishTargetSelectionPhase()" disabled class="px-4 py-2 rounded-lg bg-[#4BB543] text-[#2A1B15] font-black text-sm uppercase opacity-40">
-            DONE
-          </button>
-        </div>
       </div>
 
       <div class="flex items-center gap-1.5">
@@ -448,13 +313,13 @@
           <g id="feedbackLayer"></g>
         </svg>
 
-        <!-- Leg finished: baked pie + your time -->
+        <!-- Hunt finished: baked pie + your time -->
         <div id="doneOverlay" class="hidden absolute inset-0 bg-[#24344D]/90 flex flex-col items-center justify-center gap-3 z-10">
           <div id="donePie" class="done-pop w-44 h-44"></div>
         <div id="doneSad" class="hidden done-pop text-6xl font-black" style="font-family:'Fredoka',sans-serif;">😢</div>
           <div id="doneTime" class="done-pop text-6xl font-black text-[#EFECE6]" style="font-family:'Fredoka',sans-serif;">0.0s</div>
           <div id="doneMsg" class="hidden done-pop text-3xl font-black text-[#E5B363]" style="font-family:'Fredoka',sans-serif;">You found everything!</div>
-          <button id="newPageBtn" class="hidden px-6 py-3 rounded-2xl bg-[#E5B363] text-[#2B1D16] font-black text-xl uppercase shadow-lg border-b-4 border-[#D69847] active:translate-y-0.5 transition" onclick="newSoloPage()">NEW PAGE ▶</button>
+          <button id="newPageBtn" class="hidden px-6 py-3 rounded-2xl bg-[#E5B363] text-[#2B1D16] font-black text-xl uppercase shadow-lg border-b-4 border-[#D69847] active:translate-y-0.5 transition" onclick="newPage()">NEW PAGE ▶</button>
         </div>
 
         <!-- A word just earned its berry stamp -->
@@ -467,39 +332,6 @@
       </div>
     </div>
 
-  </section>
-
-  <!-- ==================== SCREEN 4: MINIMAL TURN SUMMARY MODAL ==================== -->
-  <section id="summaryModal" class="hidden fixed inset-0 z-50 bg-[#24344D]/90 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="max-w-xs w-full bg-[#314766] border-2 border-[#435E85] rounded-3xl p-6 shadow-2xl space-y-5 text-center">
-
-      <div id="summaryTurnTitle" class="text-3xl font-black text-[#E5B363] uppercase">
-        P1 WINS!
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 bg-[#24344D] p-3 rounded-2xl border border-[#435E85]">
-        <div id="sumCell1" class="rounded-xl p-2 border-2 border-transparent">
-          <div class="text-sm font-extrabold text-[#E5B363]">P1</div>
-          <div id="sumP1Time" class="text-3xl font-black text-[#EFECE6]">0.0s</div>
-          <div id="sumP1Wins" class="text-[11px] font-extrabold text-[#EFECE6]/60">WINS: 0</div>
-        </div>
-        <div id="sumCell2" class="rounded-xl p-2 border-2 border-transparent">
-          <div class="text-sm font-extrabold text-[#F2C6A0]">P2</div>
-          <div id="sumP2Time" class="text-3xl font-black text-[#EFECE6]">0.0s</div>
-          <div id="sumP2Wins" class="text-[11px] font-extrabold text-[#EFECE6]/60">WINS: 0</div>
-        </div>
-      </div>
-
-      <div class="flex gap-2.5">
-        <button onclick="returnToLobby()" class="w-1/3 py-4 rounded-2xl bg-[#24344D] text-[#EFECE6] font-extrabold text-lg border border-[#435E85] active:scale-95 transition">
-          🏠
-        </button>
-        <button onclick="advanceFromSummary()" class="w-2/3 py-4 rounded-2xl bg-[#E5B363] text-[#2B1D16] font-black text-xl uppercase shadow-lg border-b-4 border-[#D69847] active:translate-y-0.5 transition">
-          AGAIN ▶
-        </button>
-      </div>
-
-    </div>
   </section>
 
   <!-- ==================== MY WORDS SHELF ==================== -->
@@ -697,14 +529,19 @@
     }
 
     /* ---------- MY WORDS shelf: 3 finds = a berry stamp (saved on this device only) ---------- */
-    const SHELF_KEY = "eyespie_my_words_v1";
+    const SHELF_KEY = "thejumble_my_words_v1";
+    const SHELF_KEY_LEGACY = "eyespie_my_words_v1"; // pre-rename key (game was Eyes Pie); migrated once in loadShelf()
     const BERRY_AT = 3;
     let shelfMemory = {};
     let berryToastTimer = null;
 
     function loadShelf() {
       try {
-        const raw = localStorage.getItem(SHELF_KEY);
+        let raw = localStorage.getItem(SHELF_KEY);
+        if (raw === null) {
+          raw = localStorage.getItem(SHELF_KEY_LEGACY);
+          if (raw !== null) localStorage.setItem(SHELF_KEY, raw);
+        }
         const parsed = raw ? JSON.parse(raw) : {};
         shelfMemory = parsed && typeof parsed === "object" ? parsed : {};
       } catch (e) { shelfMemory = {}; }
@@ -770,100 +607,45 @@
       document.getElementById("shelfBody").innerHTML = html;
     }
     function openShelf() {
+      playSfx("tap");
       renderShelf();
       const s = document.getElementById("shelfScreen");
       s.classList.remove("hidden");
       s.scrollTop = 0;
     }
     function closeShelf() {
+      playSfx("tap");
       document.getElementById("shelfScreen").classList.add("hidden");
     }
     loadShelf();
 
     /********************************************************************
-     * 2. WEB AUDIO SYNTH
+     * 2. SOUND FX (recorded samples in JumbleSounds/)
      ********************************************************************/
-    let audioCtx = null;
-    function playTone(type) {
+    const SFX_MAP = {
+      find: "ui_approve",
+      wrong: "ui_reject",
+      win: "ui_lock_in",
+      lose: "ui_reject",
+      deal: "ui_reveal",
+      refresh: "ui_refresh",
+      toggle: "ui_toggle",
+      tap: "ui_tap"
+    };
+    const sfxCache = {};
+    function playSfx(type) {
+      const file = SFX_MAP[type];
+      if (!file) return;
       try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!audioCtx && AudioContextClass) audioCtx = new AudioContextClass();
-        if (!audioCtx) return;
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const now = audioCtx.currentTime;
-
-        if (type === "win") {
-          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-            const o = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            o.connect(g);
-            g.connect(audioCtx.destination);
-            o.type = "triangle";
-            o.frequency.setValueAtTime(f, now + i * 0.11);
-            g.gain.setValueAtTime(0.0001, now + i * 0.11);
-            g.gain.exponentialRampToValueAtTime(0.2, now + i * 0.11 + 0.02);
-            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.3);
-            o.start(now + i * 0.11);
-            o.stop(now + i * 0.11 + 0.32);
-          });
-          return;
+        let a = sfxCache[file];
+        if (!a) {
+          a = new Audio(`JumbleSounds/${file}.mp3`);
+          a.preload = "auto";
+          sfxCache[file] = a;
         }
-
-        if (type === "lose") {
-          // minor descending arpeggio: E → D → C → Bb
-          [659.25, 587.33, 523.25, 466.16].forEach((f, i) => {
-            const o = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            o.connect(g);
-            g.connect(audioCtx.destination);
-            o.type = "triangle";
-            o.frequency.setValueAtTime(f, now + i * 0.11);
-            g.gain.setValueAtTime(0.0001, now + i * 0.11);
-            g.gain.exponentialRampToValueAtTime(0.2, now + i * 0.11 + 0.02);
-            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.3);
-            o.start(now + i * 0.11);
-            o.stop(now + i * 0.11 + 0.32);
-          });
-          return;
-        }
-
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        if (type === "find") {
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(523.25, now);
-          osc.frequency.setValueAtTime(783.99, now + 0.06);
-          gain.gain.setValueAtTime(0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-          osc.start(now);
-          osc.stop(now + 0.25);
-        } else if (type === "wrong") {
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(150, now);
-          osc.frequency.linearRampToValueAtTime(110, now + 0.12);
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-          osc.start(now);
-          osc.stop(now + 0.13);
-        } else if (type === "queue") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(660, now);
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-          osc.start(now);
-          osc.stop(now + 0.09);
-        } else if (type === "timesup") {
-          osc.type = "square";
-          osc.frequency.setValueAtTime(440, now);
-          osc.frequency.setValueAtTime(280, now + 0.15);
-          gain.gain.setValueAtTime(0.15, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-          osc.start(now);
-          osc.stop(now + 0.45);
-        }
+        a.currentTime = 0;
+        const p = a.play();
+        if (p && p.catch) p.catch(() => {});
       } catch (e) {}
     }
 
@@ -883,14 +665,7 @@
     };
 
     const state = {
-      p1TotalScore: 0,   // rounds won
-      p2TotalScore: 0,
-      firstHunter: 1,    // alternates every round
-      hunter: 1,         // who is hunting right now
-      leg: 0,            // 0 = first hunter, 1 = second hunter
-      times: { 1: null, 2: null },
       phase: "lobby",
-      nextCurtainAction: null,
 
       categories: {
         numbers: true,
@@ -900,13 +675,11 @@
       },
       clue: "see",         // 'see' (read it) | 'hear' (spoken word only) | 'math' (equation -> its answer)
       op: "add",           // math clue: 'add' | 'sub' | 'mul' | 'div'
-      mode: "auto",        // 'auto' (surprise) | 'junebug' (friend picks) | 'solo'
       densityKey: "easy",
       moving: false,
 
       boardItems: [],
       targetUids: [],      // the 5 things to find, in order
-      pickQueue: [],       // junebug: what the picker has tapped so far
       targetIdx: 0,
       found: 0,
       currentTarget: null,
@@ -921,7 +694,6 @@
       wrongTapCount: 0
     };
 
-    function otherPlayer(n) { return n === 1 ? 2 : 1; }
     function fmtTime(ms) { return (ms / 1000).toFixed(1) + "s"; }
 
     function paint(el, on) {
@@ -942,10 +714,6 @@
       numTile.classList.toggle("opacity-30", state.clue === "hear");          // HEAR is words only
       numTile.classList.toggle("pointer-events-none", state.clue === "hear");
 
-      paint(document.getElementById("modeAutoBtn"), state.mode === "auto");
-      paint(document.getElementById("modeHumanBtn"), state.mode === "junebug");
-      paint(document.getElementById("modeSoloBtn"), state.mode === "solo");
-
       paint(document.getElementById("densEasyBtn"), state.densityKey === "easy");
       paint(document.getElementById("densMedBtn"), state.densityKey === "medium");
       paint(document.getElementById("densHardBtn"), state.densityKey === "hard");
@@ -953,8 +721,6 @@
       paint(document.getElementById("moveOffBtn"), !state.moving);
       paint(document.getElementById("moveOnBtn"), state.moving);
 
-      document.getElementById("lobbyP1Score").textContent = state.p1TotalScore;
-      document.getElementById("lobbyP2Score").textContent = state.p2TotalScore;
       document.getElementById("shelfCount").textContent = shelfBerryCount();
     }
 
@@ -964,6 +730,7 @@
       const activeCount = relevant.filter(k => state.categories[k]).length;
       if (state.categories[key] && activeCount <= 1) {
         // Need at least one thing to find: wiggle the button so it doesn't feel broken
+        playSfx("wrong");
         const btn = document.querySelector(`.cat-pill[data-cat="${key}"]`);
         if (btn) {
           btn.classList.add("shake");
@@ -972,26 +739,20 @@
         return;
       }
       state.categories[key] = !state.categories[key];
+      playSfx("toggle");
       syncLobbyUI();
     }
 
     function setClue(c) {
       state.clue = c;
+      playSfx("toggle");
       // HEAR needs at least one kind of word switched on
       if (c === "hear" && !["words", "words4", "words5"].some(k => state.categories[k])) state.categories.words = true;
       syncLobbyUI();
     }
-    function setOp(o) { state.op = o; syncLobbyUI(); }
-    function setGameMode(m) { state.mode = m; syncLobbyUI(); }
-    function setDensity(d) { state.densityKey = d; syncLobbyUI(); }
-    function setMoving(m) { state.moving = m; syncLobbyUI(); }
-
-    function resetMatchScores() {
-      state.p1TotalScore = 0;
-      state.p2TotalScore = 0;
-      state.firstHunter = 1;
-      syncLobbyUI();
-    }
+    function setOp(o) { state.op = o; playSfx("toggle"); syncLobbyUI(); }
+    function setDensity(d) { state.densityKey = d; playSfx("toggle"); syncLobbyUI(); }
+    function setMoving(m) { state.moving = m; playSfx("toggle"); syncLobbyUI(); }
 
     /********************************************************************
      * 4. SVG JUMBLE GENERATOR
@@ -1268,20 +1029,6 @@
       return placedItems;
     }
 
-    // Second player gets the SAME things, scattered in NEW spots (so watching the first player doesn't help)
-    function relayoutSameItems() {
-      const base = state.boardItems;
-      for (let attempt = 0; attempt < 12; attempt++) {
-        const clones = base.map(({ el, hintEl, ...rest }) => ({ ...rest }));
-        const placed = placeItems(clones);
-        if (placed.length === base.length) {
-          state.boardItems = placed;
-          break;
-        }
-      }
-      renderSvgItemsToDOM();
-    }
-
     function renderSvgItemsToDOM() {
       const layer = document.getElementById("jumbleLayer");
       const fbLayer = document.getElementById("feedbackLayer");
@@ -1306,15 +1053,6 @@
         const visualG = buildVisualItemGroup(item, item.size);
         g.appendChild(visualG);
 
-        const badgeG = document.createElementNS(ns, "g");
-        badgeG.setAttribute("id", `qbadge_${item.uid}`);
-        badgeG.setAttribute("class", "hidden");
-        badgeG.innerHTML = `
-          <circle cx="0" cy="0" r="24" fill="#C9252D" stroke="#EFECE6" stroke-width="3.5"/>
-          <text id="qtext_${item.uid}" x="0" y="1" text-anchor="middle" dominant-baseline="central" fill="#EFECE6" font-weight="900" font-size="22">1</text>
-        `;
-        g.appendChild(badgeG);
-
         g.addEventListener("pointerdown", (e) => {
           e.stopPropagation();
           onItemTapped(item, g);
@@ -1326,65 +1064,29 @@
 
     /********************************************************************
      * 5. ROUND FLOW
-     *    A round = two hunts on the same 5 targets. Lowest time wins.
-     *    Surprise: 5 random targets.  Junebug: your friend picks the 5.
+     *    One solo hunt: find the 5 auto-picked targets to bake the pie.
      ********************************************************************/
     function startMatchFromLobby() {
       document.getElementById("lobbyScreen").classList.add("hidden");
-      document.getElementById("summaryModal").classList.add("hidden");
-      document.getElementById("curtainScreen").classList.add("hidden");
       document.getElementById("doneOverlay").classList.add("hidden");
       document.getElementById("gameScreen").classList.remove("hidden");
       startRound();
     }
 
-     function startRound() {
-       clearActiveTimer();
-       if (state.mode === "solo") {
-         beginSoloHunt();
-         return;
-       }
-       state.times = { 1: null, 2: null };
-       state.leg = 0;
-       state.hunter = state.firstHunter;
-       setupLeg();
-     }
-
-    function setupLeg(curtainSub) {
+    function startRound() {
       clearActiveTimer();
       document.getElementById("doneOverlay").classList.add("hidden");
-
-      if (state.mode === "junebug") {
-        // fresh board every leg; the other player picks 5 things for the hunter
-        generateAndRenderSvgJumble();
-        beginPickPhase();
-        return;
-      }
-
-      if (state.leg === 0) {
-        generateAndRenderSvgJumble();
-        state.targetUids = shuffleArray(state.boardItems).slice(0, TARGETS_PER_ROUND).map(it => it.uid);
-        showCurtain(`P${state.hunter} READY?`, `Find ${TARGETS_PER_ROUND}!`, beginHunt);
-      } else {
-        relayoutSameItems();
-        showCurtain(`PASS TO P${state.hunter}`, curtainSub, beginHunt);
-      }
+      document.getElementById("doneMsg").classList.add("hidden");
+      document.getElementById("newPageBtn").classList.add("hidden");
+      document.getElementById("doneTime").classList.remove("hidden");
+      generateAndRenderSvgJumble();
+      state.targetUids = shuffleArray(state.boardItems).slice(0, TARGETS_PER_ROUND).map(it => it.uid);
+      beginHunt();
     }
 
-    function showCurtain(titleText, subText, callback) {
-      clearActiveTimer();
-      state.phase = "curtain";
-      state.nextCurtainAction = callback;
-      document.getElementById("curtainTitle").textContent = titleText;
-      const sub = document.getElementById("curtainSub");
-      sub.textContent = subText || "";
-      sub.classList.toggle("hidden", !subText);
-      document.getElementById("curtainScreen").classList.remove("hidden");
-    }
-
-    function onCurtainConfirm() {
-      document.getElementById("curtainScreen").classList.add("hidden");
-      if (state.nextCurtainAction) state.nextCurtainAction();
+    function newPage() {
+      playSfx("refresh");
+      startRound();
     }
 
     /* ---------- the pie (progress + reward) ---------- */
@@ -1423,124 +1125,29 @@
       document.getElementById("hudPie").innerHTML = pieSvg(n, popLast);
     }
 
-    /* ---------- Junebug: the other player picks the 5 targets ---------- */
-    function beginPickPhase() {
-      state.phase = "selecting";
-      state.pickQueue = [];
-      const picker = otherPlayer(state.hunter);
-
-      document.getElementById("hudPlayerTag").textContent = `P${picker}`;
-      document.getElementById("hudHuntBox").classList.add("hidden");
-      document.getElementById("hudPickBox").classList.remove("hidden");
-      document.getElementById("clockBox").classList.add("hidden");
-      document.getElementById("hudPickText").textContent = `PICK ${TARGETS_PER_ROUND} FOR P${state.hunter}`;
-
-      refreshPickBadges();
-      updatePickUI(false);
-    }
-
-    function updatePickUI(popLast) {
-      const n = state.pickQueue.length;
-      const ready = n === TARGETS_PER_ROUND;
-      setHudPie(n, popLast);
-      const btn = document.getElementById("pickDoneBtn");
-      btn.disabled = !ready;
-      btn.classList.toggle("opacity-40", !ready);
-    }
-
-    function finishTargetSelectionPhase() {
-      if (state.pickQueue.length !== TARGETS_PER_ROUND) return;
-      state.targetUids = [...state.pickQueue];
-      state.boardItems.forEach(it => {
-        const b = document.getElementById(`qbadge_${it.uid}`);
-        if (b) b.classList.add("hidden");
-      });
-      showCurtain(`PASS TO P${state.hunter}`, `P${otherPlayer(state.hunter)} picked ${TARGETS_PER_ROUND} for you!`, beginHunt);
-    }
-
     /* ---------- the hunt ---------- */
-     function beginHunt() {
-       clearActiveTimer();
-        state.phase = "hunting";
-        state.found = 0;
-        state.wrongTapStreak = 0;
-        state.wrongTapCount = 0;
+    function beginHunt() {
+      clearActiveTimer();
+      state.phase = "hunting";
+      state.found = 0;
+      state.wrongTapStreak = 0;
+      state.wrongTapCount = 0;
 
-        document.getElementById("hudPlayerTag").textContent = `P${state.hunter}`;
-       document.getElementById("hudPickBox").classList.add("hidden");
-       document.getElementById("hudHuntBox").classList.remove("hidden");
-       document.getElementById("clockBox").classList.remove("hidden");
-       setHudPie(0, false);
+      document.getElementById("hudPlayerTag").textContent = "SOLO";
+      document.getElementById("hudHuntBox").classList.remove("hidden");
+      document.getElementById("clockBox").classList.remove("hidden");
+      setHudPie(0, false);
 
-       setTarget(0);
+      setTarget(0);
 
-       state.huntStartTs = performance.now();
-       updateClockText(0);
-       state.timerInterval = setInterval(() => {
-         updateClockText(performance.now() - state.huntStartTs);
-       }, 80);
-       startMoving();
-     }
-
-     function beginSoloHunt() {
-       clearActiveTimer();
-       document.getElementById("doneOverlay").classList.add("hidden");
-       document.getElementById("doneMsg").classList.add("hidden");
-       document.getElementById("newPageBtn").classList.add("hidden");
-       document.getElementById("doneTime").classList.remove("hidden");
-       generateAndRenderSvgJumble();
-       state.targetUids = shuffleArray(state.boardItems).map(it => it.uid);
-        state.phase = "hunting";
-        state.found = 0;
-        state.wrongTapStreak = 0;
-        state.wrongTapCount = 0;
-
-        document.getElementById("hudPlayerTag").textContent = "SOLO";
-       document.getElementById("hudPickBox").classList.add("hidden");
-       document.getElementById("hudHuntBox").classList.remove("hidden");
-       document.getElementById("clockBox").classList.add("hidden");
-       updateSoloProgress();
-
-       setTarget(0);
-       startMoving();
-     }
-
-     function updateSoloProgress() {
-       document.getElementById("hudPie").innerHTML = `<span class="text-base font-black text-[#2A1B15] bg-[#E5B363] px-2 py-1 rounded-lg">${state.found}/${state.targetUids.length}</span>`;
-     }
-
-     function finishSolo() {
-        clearActiveTimer();
-        state.phase = "soloDone";
-        if (state.found < 3) playTone("lose"); else playTone("win");
-        const elapsed = performance.now() - state.huntStartTs;
-        const pieEl = document.getElementById("donePie");
-        const sadEl = document.getElementById("doneSad");
-        const timeEl = document.getElementById("doneTime");
-        const msgEl = document.getElementById("doneMsg");
-        pieEl.innerHTML = "";
-        sadEl.classList.add("hidden");
-        timeEl.classList.add("hidden");
-        msgEl.classList.add("hidden");
-        if (state.found === 0) {
-          sadEl.classList.remove("hidden");
-        } else {
-          pieEl.innerHTML = pieSvg(state.found, state.found >= state.targetUids.length);
-          timeEl.textContent = fmtTime(elapsed);
-          timeEl.classList.remove("hidden");
-        }
-        if (state.wrongTapCount > 0) {
-          msgEl.textContent = "do better";
-          msgEl.classList.remove("hidden");
-        }
-        document.getElementById("newPageBtn").classList.remove("hidden");
-        document.getElementById("doneOverlay").classList.remove("hidden");
-     }
-
-     function newSoloPage() {
-       document.getElementById("doneOverlay").classList.add("hidden");
-       beginSoloHunt();
-     }
+      state.huntStartTs = performance.now();
+      updateClockText(0);
+      state.timerInterval = setInterval(() => {
+        updateClockText(performance.now() - state.huntStartTs);
+      }, 80);
+      playSfx("deal");
+      startMoving();
+    }
 
     function updateClockText(ms) {
       document.getElementById("clockText").textContent = fmtTime(ms);
@@ -1600,27 +1207,10 @@
      * 6. TAPS, FINISHING, RESULTS
      ********************************************************************/
     function onItemTapped(item) {
-      if (state.phase === "selecting") {
-        const idx = state.pickQueue.indexOf(item.uid);
-        if (idx !== -1) {
-          state.pickQueue.splice(idx, 1);
-          refreshPickBadges();
-          updatePickUI(false);
-        } else if (state.pickQueue.length < TARGETS_PER_ROUND) {
-          state.pickQueue.push(item.uid);
-          playTone("queue");
-          refreshPickBadges();
-          updatePickUI(true);
-        } else {
-          playTone("wrong");   // already picked 5: tap one to un-pick it
-        }
-        return;
-      }
-
       if (state.phase !== "hunting" || !state.currentTarget) return;
 
       if (item.uid === state.currentTarget.uid) {
-        playTone("find");
+        playSfx("find");
         if (item.category === "word") noteWordFound(item.canonicalText);
         clearHint();
         // pop it off the board
@@ -1630,18 +1220,13 @@
           item.el.style.pointerEvents = "none";
         }
         spawnSvgRing(item.cx, item.cy, "#38B449", 450);
-         state.found++;
-         state.wrongTapStreak = 0;
-         if (state.mode === "solo") updateSoloProgress();
-         else setHudPie(state.found, true);
-
-         if (state.mode === "solo") {
-           if (state.found >= state.targetUids.length) finishSolo();
-           else setTarget(state.found);
-         } else if (state.found >= TARGETS_PER_ROUND) finishLeg();
-         else setTarget(state.found);
+        state.found++;
+        state.wrongTapStreak = 0;
+        setHudPie(state.found, true);
+        if (state.found >= TARGETS_PER_ROUND) finishLeg();
+        else setTarget(state.found);
       } else {
-        playTone("wrong");
+        playSfx("wrong");
         spawnSvgRing(item.cx, item.cy, "#C9252D", 300);
         spawnShock(item.cx, item.cy);
         state.wrongTapStreak++;
@@ -1653,28 +1238,12 @@
           state.lockoutTimer = setTimeout(() => {
             state.lockoutTimer = null;
             state.phase = "hunting";
-            if (state.mode === "solo") finishSolo();
-            else finishLeg();
+            finishLeg();
           }, LOCKOUT_MS);
           return;
         }
         if (state.wrongTapStreak >= 3) showHint();   // stuck? help, don't punish
       }
-    }
-
-    function refreshPickBadges() {
-      state.boardItems.forEach(item => {
-        const b = document.getElementById(`qbadge_${item.uid}`);
-        const t = document.getElementById(`qtext_${item.uid}`);
-        if (!b || !t) return;
-        const idx = state.pickQueue.indexOf(item.uid);
-        if (idx === -1) {
-          b.classList.add("hidden");
-        } else {
-          t.textContent = String(idx + 1);
-          b.classList.remove("hidden");
-        }
-      });
     }
 
     function spawnSvgRing(cx, cy, color, durationMs) {
@@ -1750,10 +1319,9 @@
     function finishLeg() {
       const elapsed = performance.now() - state.huntStartTs;
       clearActiveTimer();
-      state.phase = "legDone";
-      state.times[state.hunter] = elapsed;
+      state.phase = "done";
       updateClockText(elapsed);
-      if (state.found < 3) playTone("lose"); else playTone("win");
+      if (state.found < 3) playSfx("lose"); else playSfx("win");
 
       const pieEl = document.getElementById("donePie");
       const sadEl = document.getElementById("doneSad");
@@ -1766,7 +1334,7 @@
       if (state.found === 0) {
         sadEl.classList.remove("hidden");
       } else {
-        pieEl.innerHTML = pieSvg(state.found, false);
+        pieEl.innerHTML = pieSvg(state.found, state.found >= TARGETS_PER_ROUND);
         timeEl.textContent = fmtTime(elapsed);
         timeEl.classList.remove("hidden");
       }
@@ -1774,52 +1342,15 @@
         msgEl.textContent = "do better";
         msgEl.classList.remove("hidden");
       }
+      document.getElementById("newPageBtn").classList.remove("hidden");
       document.getElementById("doneOverlay").classList.remove("hidden");
-
-      state.flowTimer = setTimeout(() => {
-        state.flowTimer = null;
-        if (state.leg === 0) {
-          const prev = state.hunter;
-          state.leg = 1;
-          state.hunter = otherPlayer(prev);
-          setupLeg(`P${prev} took ${fmtTime(elapsed)}. Beat it!`);
-        } else {
-          document.getElementById("doneOverlay").classList.add("hidden");
-          showSummaryModal();
-        }
-      }, 1500);
-    }
-
-    function showSummaryModal() {
-      state.phase = "summary";
-      // compare the times the players actually saw (1 decimal)
-      const t1 = Math.round(state.times[1] / 100);
-      const t2 = Math.round(state.times[2] / 100);
-      const winner = t1 === t2 ? 0 : (t1 < t2 ? 1 : 2);
-      if (winner === 1) state.p1TotalScore++;
-      if (winner === 2) state.p2TotalScore++;
-
-      document.getElementById("summaryTurnTitle").textContent = winner ? `P${winner} WINS!` : "TIE!";
-      [1, 2].forEach(p => {
-        document.getElementById(`sumP${p}Time`).textContent = fmtTime(state.times[p]);
-        document.getElementById(`sumP${p}Wins`).textContent = `WINS: ${p === 1 ? state.p1TotalScore : state.p2TotalScore}`;
-        document.getElementById(`sumCell${p}`).classList.toggle("sum-win", winner === p);
-      });
-      document.getElementById("summaryModal").classList.remove("hidden");
-    }
-
-    function advanceFromSummary() {
-      document.getElementById("summaryModal").classList.add("hidden");
-      state.firstHunter = otherPlayer(state.firstHunter);   // take turns going first
-      startRound();
     }
 
     function returnToLobby() {
+      playSfx("tap");
       clearActiveTimer();
       state.phase = "lobby";
       document.getElementById("gameScreen").classList.add("hidden");
-      document.getElementById("summaryModal").classList.add("hidden");
-      document.getElementById("curtainScreen").classList.add("hidden");
       document.getElementById("doneOverlay").classList.add("hidden");
       document.getElementById("lobbyScreen").classList.remove("hidden");
       syncLobbyUI();
