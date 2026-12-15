@@ -407,7 +407,7 @@ function svgBoard(){
   const twistBand=(col,side,dashed)=>{
     let xa=X0+(col-1)*DX, xb=X0+(col+1)*DX;
     let ya=(side==='L'?Y[0]:Y[1])-26, yb=(side==='L'?Y[1]:Y[2])+26;
-    return `<rect x="${xa}" y="${ya}" width="${xb-xa}" height="${yb-ya}" fill="${ACC}" fill-opacity="${dashed?.05:.1}" stroke="${ACC}" stroke-width="1.5"${dashed?' stroke-dasharray="5 4"':''}/>`+
+    return `<rect x="${xa}" y="${ya}" width="${xb-xa}" height="${yb-ya}" fill="${ACC}" fill-opacity="${dashed?0.05:0.1}" stroke="${ACC}" stroke-width="1.5"${dashed?' stroke-dasharray="5 4"':''}/>`+
       `<text x="${xb-6}" y="${ya-5}" text-anchor="end" font-family="Segoe UI,system-ui,sans-serif" font-size="12" font-weight="700" fill="#874c2d">twist</text>`;
   };
   const tagText=(x,y,s,fill)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="12" font-weight="700" fill="${fill}">${s}</text>`;
