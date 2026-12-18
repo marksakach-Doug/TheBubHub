@@ -36,6 +36,7 @@ def _modern(code):
     code = re.sub(r"\?\?=", "||=", code)
     code = re.sub(r"\?\?", "||", code)
     code = re.sub(r"\?\.\s*\[", "[", code)
+    code = re.sub(r"\?\.\s*\(", "(", code)
     code = re.sub(r"\?\.", ".", code)
     code = re.sub(r'(?<=\d)_(?=\d)', '', code)
     code = re.sub(r"\bwith\s*\{[^}]+\}", "", code)
@@ -100,7 +101,14 @@ def main(argv):
         if not t.exists():
             continue
         if t.suffix == ".js":
-            code = _modern(t.read_text(encoding="utf-8"))
+            src = t.read_text(encoding="utf-8")
+            # Godot's exported engine bundle (public/games/braid/index.js) is
+            # generated vendor code using post-ES2017 syntax (class fields,
+            # logical assignment) that esprima cannot parse. It is not our code.
+            if src.startswith("var Godot="):
+                print(f"{t.relative_to(root)}: OK (Godot engine export, not checked)")
+                continue
+            code = _modern(src)
             try:
                 try:
                     esprima.parseModule(code)
