@@ -29,7 +29,8 @@ function pickPair(list, rnd) {
 
 const SENTENCES = 8;        // per story, opening sentence included
 const SETUP_SECONDS = 180;  // the table's clock: displayed, not enforced
-const WRITE_SECONDS = 90;   // per sentence: displayed, not enforced
+const WRITE_SECONDS = 120;  // per sentence: displayed, not enforced
+const URGENT_MS = 15000;    // the clock turns red and pulses with this much left
 const MAX_SENTENCE = 300;
 const MAX_THEME = 120;
 const MAX_IDEA = 200;
@@ -164,10 +165,65 @@ function advance(st) {
   return { ...st, round: k + 1 };
 }
 
+// ---------- pausing ----------
+// A phone dying should cost the table a wait, not the whole game. When a
+// seated player leaves an active round, their seat is held and the table
+// pauses; the host can wait for them or continue without them.
+
+const normName = (n) => String(n == null ? '' : n).trim().toLowerCase();
+
+const replaceId = (list, oldId, newId) => list.map((x) => (x === oldId ? newId : x));
+
+function pauseFor(state, goneId) {
+  const name = state.names[goneId] || 'a player';
+  const base = state.paused || { phase: state.phase, round: state.round, left: [] };
+  if (base.left.some((x) => x.id === goneId)) return state;
+  return {
+    ...state,
+    phase: 'paused',
+    paused: { ...base, left: [...base.left, { id: goneId, name }] },
+    notice: `${name} left the table. The game is paused until they return or the host continues without them.`,
+  };
+}
+
+function resumeFromPause(state) {
+  const p = state.paused;
+  if (!p) return state;
+  const gone = p.left.map((x) => x.id);
+  const keep = (list) => list.filter((id) => gone.indexOf(id) < 0);
+  const names = { ...state.names };
+  gone.forEach((id) => { delete names[id]; });
+  let next = {
+    ...state,
+    phase: p.phase,
+    round: p.round,
+    paused: null,
+    notice: '',
+    players: keep(state.players),
+    teams: state.teams ? [keep(state.teams[0]), keep(state.teams[1])] : null,
+    names,
+  };
+  if (next.judge) {
+    const votes = { ...next.judge.votes };
+    gone.forEach((id) => { delete votes[id]; });
+    next = { ...next, judge: { ...next.judge, votes } };
+  }
+  if (next.teams && (next.phase === 'setup' || next.phase === 'writing')
+      && (!next.teams[0].length || !next.teams[1].length)) {
+    next = {
+      ...next,
+      phase: 'abandoned',
+      notice: 'A team ran out of players, so this game ended early. Nothing was filed.',
+    };
+  }
+  return next;
+}
+
 function fresh(players, names, archive) {
   return {
     phase: 'lobby', gid: null, round: 1, archive,
     players: players.slice(), names: { ...names }, teams: null,
+    paused: null,
     themes: [null, null],
       defaultThemes: [THEMES[0] || '', THEMES[1] || ''],
       starters: [STARTERS[0] || '', STARTERS[1] || ''],
@@ -196,6 +252,10 @@ export function reduce(state, action, ctx) {
   const seated = state.players.indexOf(id) >= 0;
   const rnd = ctx && typeof ctx.rng === 'function' ? ctx.rng : Math.random;
   const a = action && action.a;
+
+  if (state.phase === 'paused' && a !== 'resume' && a !== 'reclaim' && a !== 'toLobby') {
+    return { error: 'The table is paused. Wait for the player to return, or the host can continue without them.' };
+  }
 
   switch (a) {
     case 'join': {
@@ -273,6 +333,46 @@ export function reduce(state, action, ctx) {
       if (!host) return { error: 'Only the host can begin the next stage.' };
       if (state.phase !== 'verdict') return { error: 'Nothing to begin right now.' };
       return { ...state, phase: 'setup', judge: null, verdict: null };
+    }
+
+    case 'resume': {
+      if (!host) return { error: 'Only the host can continue.' };
+      if (state.phase !== 'paused' || !state.paused) return { error: 'Nothing is paused.' };
+      return resumeFromPause(state);
+    }
+
+    // A player whose seat was held can take it back. The same id (a rejoin
+    // before the hub dropped them) needs no proof; a new id has to carry the
+    // same name as the seat it wants, and that name must be unambiguous.
+    case 'reclaim': {
+      if (state.phase !== 'paused' || !state.paused) return { error: 'Nothing is paused.' };
+      const seat = typeof action.seat === 'string' ? action.seat : '';
+      const entry = state.paused.left.find((x) => x.id === seat);
+      if (!entry) return { error: 'That seat is not waiting.' };
+      let next = state;
+      if (seat !== id) {
+        if (!id) return { error: 'Who are you?' };
+        if (state.players.indexOf(id) >= 0) return { error: 'You are already seated.' };
+        const matches = state.paused.left.filter((x) => normName(x.name) === normName(from.name));
+        if (!normName(from.name) || matches.length !== 1) return { error: 'That seat belongs to someone else.' };
+        next = {
+          ...next,
+          players: replaceId(next.players, seat, id),
+          teams: next.teams
+            ? [replaceId(next.teams[0], seat, id), replaceId(next.teams[1], seat, id)]
+            : null,
+          names: { ...next.names, [id]: from.name || entry.name },
+        };
+        delete next.names[seat];
+        if (next.judge && next.judge.votes[seat] != null) {
+          const votes = { ...next.judge.votes, [id]: next.judge.votes[seat] };
+          delete votes[seat];
+          next = { ...next, judge: { ...next.judge, votes } };
+        }
+      }
+      const left = next.paused.left.filter((x) => x.id !== seat);
+      next = { ...next, paused: { ...next.paused, left } };
+      return left.length ? next : resumeFromPause(next);
     }
 
     case 'theme': {
@@ -361,6 +461,13 @@ export function project(state, playerId) {
     stories: state.stories.map((s) => s.slice()),
     ideas: team >= 0 ? state.ideas[team].map((i) => ({ by: i.by, text: i.text })) : [],
     notice: state.notice || '',
+    paused: state.phase === 'paused' && state.paused
+      ? {
+        phase: state.paused.phase,
+        round: state.paused.round,
+        left: state.paused.left.map((x) => ({ id: x.id, name: x.name })),
+      }
+      : null,
     judge: null,
     verdict: null,
     filing: null,
@@ -430,6 +537,11 @@ export function prune(state, goneId) {
   const inTeams = !!state.teams
     && (state.teams[0].indexOf(goneId) >= 0 || state.teams[1].indexOf(goneId) >= 0);
   if (!inPlayers && !inTeams) return state;
+  // During a round, hold the seat and pause: the host can wait for the
+  // player or continue without them, and no story is lost either way.
+  if (state.phase === 'setup' || state.phase === 'writing' || state.phase === 'paused') {
+    return pauseFor(state, goneId);
+  }
   const drop = (list) => list.filter((p) => p !== goneId);
   let next = {
     ...state,
@@ -445,14 +557,6 @@ export function prune(state, goneId) {
       next = reveal(next);
     }
   }
-  if (next.teams && (next.phase === 'setup' || next.phase === 'writing')
-      && (!next.teams[0].length || !next.teams[1].length)) {
-    next = {
-      ...next,
-      phase: 'abandoned',
-      notice: 'A team ran out of players, so this game ended early. Nothing was filed.',
-    };
-  }
   return next;
 }
 
@@ -465,60 +569,161 @@ const PHASE_LABEL = {
   verdict: 'Verdict',
   over: 'Finished',
   abandoned: 'Abandoned',
+  paused: 'Paused',
 };
 
 function phaseLabel(v) {
+  if (v.phase === 'paused' && v.paused) {
+    const who = v.paused.left.map((x) => x.name).join(', ');
+    return `Paused · waiting for ${who}`;
+  }
   if (v.phase === 'writing') return `Writing · sentence ${v.round} of ${v.rounds}`;
   if (v.phase === 'setup') return 'Setup · the opening sentences';
   return PHASE_LABEL[v.phase] || v.phase;
 }
 
 const STYLE = `
-  .sas { font: 15px/1.45 system-ui, sans-serif; color: inherit; padding: 12px; max-width: 760px; margin: 0 auto; }
+  .sas {
+    --sas-serif: Fraunces, 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+    --sas-ink: #f4efe6;
+    --sas-muted: #a69c8e;
+    --sas-line: rgba(244, 239, 230, .14);
+    --sas-line-strong: rgba(244, 239, 230, .26);
+    --sas-surface: rgba(37, 33, 30, .55);
+    --sas-surface-2: rgba(47, 42, 38, .72);
+    --sas-ochre: #d8a657;
+    --sas-ochre-soft: rgba(216, 166, 87, .16);
+    --sas-terracotta: #d97742;
+    --sas-terracotta-ink: #1c140e;
+    --sas-clay: #cf6e64;
+    --sas-clay-soft: rgba(207, 110, 100, .16);
+    --sas-sage: #82a373;
+    font: 15px/1.45 system-ui, sans-serif;
+    color: inherit;
+    padding: 12px;
+    max-width: 760px;
+    margin: 0 auto;
+  }
   .sas [hidden] { display: none !important; }
-  .sas h2 { margin: 0 0 4px; font-size: 20px; }
+  .sas h2 { margin: 0 0 4px; font-family: var(--sas-serif); font-size: 22px; letter-spacing: .01em; }
   .sas .how { margin: 0 0 10px; opacity: .8; font-size: 14px; }
   .sas .bar { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 6px; font-weight: 600; flex-wrap: wrap; }
-  .sas .clock { font-variant-numeric: tabular-nums; }
-  .sas .clock.over { color: #d1495b; }
-  .sas .notice { color: #d1495b; min-height: 1em; margin: 0 0 6px; }
+  .sas .phase { font-family: var(--sas-serif); color: var(--sas-ochre); letter-spacing: .02em; }
+  .sas .play { margin-top: 10px; }
+  .sas .timer { display: flex; flex-direction: column; gap: 8px; margin: 0 0 10px; }
+  .sas .clock-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .sas .clock {
+    font-family: var(--sas-serif);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .01em;
+    color: var(--sas-ink);
+    padding: 2px 14px;
+    border-radius: 999px;
+    background: var(--sas-surface-2);
+    border: 1px solid var(--sas-line);
+    transition: color .2s ease, background-color .2s ease, border-color .2s ease;
+  }
+  .sas .clock-note { font-size: 13px; color: var(--sas-muted); text-align: right; }
+  .sas .clock.urgent {
+    color: var(--sas-clay);
+    background: var(--sas-clay-soft);
+    border-color: var(--sas-clay);
+    animation: sasPulse .65s ease-in-out infinite;
+  }
+  .sas .timebar { height: 6px; width: 100%; overflow: hidden; border-radius: 999px; background: rgba(244, 239, 230, .08); }
+  .sas .timebar i {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--sas-ochre), var(--sas-terracotta));
+    border-radius: 0 999px 999px 0;
+    transition: width .1s linear, background-color .3s ease;
+  }
+  .sas .timebar.urgent i { background: var(--sas-clay); animation: sasPulse .65s ease-in-out infinite; }
+  .sas .play.urgent textarea { border-color: var(--sas-clay); }
+  @keyframes sasPulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+  .sas .notice { color: var(--sas-clay); min-height: 1em; margin: 0 0 8px; font-weight: 600; }
   .sas .stories { display: grid; gap: 10px; grid-template-columns: 1fr; align-items: start; }
   @media (min-width: 640px) {
     .sas .stories { grid-template-columns: 1fr 1fr; }
     .sas .stories.focus-0 { grid-template-columns: 1.45fr 0.75fr; }
     .sas .stories.focus-1 { grid-template-columns: 0.75fr 1.45fr; }
   }
-  .sas .story { border: 1px solid rgba(127,127,127,.4); border-radius: 0; padding: 10px 12px; transition: all .18s ease; }
-  .sas .story.target { border: 2px solid #f4d35e; background: rgba(244, 211, 94, .12); padding: 14px 16px; font-size: 16px; }
-  .sas .story.target h3 { color: #f4d35e; font-size: 16px; }
-  .sas .story.other { opacity: .6; transform: scale(.94); transform-origin: top center; font-size: 13px; background: rgba(127, 127, 127, .05); }
-  .sas .story h3 { margin: 0 0 6px; font-size: 15px; }
+  .sas .story {
+    border: 1px solid var(--sas-line);
+    border-radius: 14px;
+    padding: 10px 12px;
+    background: var(--sas-surface);
+    transition: all .18s ease;
+  }
+  .sas .story.target { border: 2px solid var(--sas-ochre); background: var(--sas-ochre-soft); padding: 14px 16px; font-size: 16px; }
+  .sas .story.target h3 { color: var(--sas-ochre); font-size: 16px; }
+  .sas .story.other { opacity: .6; transform: scale(.94); transform-origin: top center; font-size: 13px; background: rgba(244, 239, 230, .03); }
+  .sas .story h3 { margin: 0 0 6px; font-family: var(--sas-serif); font-size: 15px; }
   .sas .sent { margin: 0 0 6px; padding-left: 8px; border-left: 4px solid transparent; }
-  .sas .sent.t0 { border-color: #e76f51; }
-  .sas .sent.t1 { border-color: #2a9d8f; }
-  .sas .panel, .sas .ideas { border: 1px solid rgba(127,127,127,.4); border-radius: 0; padding: 10px 12px; margin-top: 10px; }
+  .sas .sent.t0 { border-color: var(--sas-terracotta); }
+  .sas .sent.t1 { border-color: var(--sas-sage); }
+  .sas .panel, .sas .ideas {
+    border: 1px solid var(--sas-line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-top: 10px;
+    background: var(--sas-surface);
+  }
   .sas p { margin: 0 0 8px; }
-  .sas .muted { opacity: .7; font-size: 14px; }
-  .sas .secret { font-weight: 600; }
-  .sas .theme { font-style: italic; }
-  .sas .verdict { font-weight: 700; font-size: 16px; }
+  .sas .muted { color: var(--sas-muted); font-size: 14px; }
+  .sas .secret { font-weight: 600; color: var(--sas-ochre); }
+  .sas .theme { font-style: italic; font-family: var(--sas-serif); }
+  .sas .verdict { font-family: var(--sas-serif); font-weight: 700; font-size: 18px; color: var(--sas-ochre); }
   .sas .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
-  .sas button { min-height: 40px; min-width: 40px; padding: 0 14px; border-radius: 0; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; cursor: pointer; margin: 2px 6px 2px 0; }
-  .sas button.primary { background: #f4d35e; color: #222; border-color: #f4d35e; }
-  .sas button.on { background: rgba(127,127,127,.3); font-weight: 700; }
+  .sas button {
+    min-height: 40px;
+    min-width: 40px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--sas-line-strong);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    margin: 2px 6px 2px 0;
+  }
+  .sas button.primary { background: var(--sas-terracotta); color: var(--sas-terracotta-ink); border-color: var(--sas-terracotta); font-weight: 700; }
+  .sas button.on { background: var(--sas-ochre-soft); border-color: var(--sas-ochre); font-weight: 700; }
   .sas button:disabled { opacity: .45; cursor: not-allowed; }
-  .sas input, .sas textarea { flex: 1 1 200px; box-sizing: border-box; min-height: 40px; font: inherit; color: inherit; background: transparent; border: 1px solid rgba(127,127,127,.5); border-radius: 0; padding: 8px; }
+  .sas input, .sas textarea {
+    flex: 1 1 200px;
+    box-sizing: border-box;
+    min-height: 40px;
+    font: inherit;
+    color: inherit;
+    background: var(--sas-surface-2);
+    border: 1px solid var(--sas-line-strong);
+    border-radius: 12px;
+    padding: 8px;
+  }
   .sas textarea { width: 100%; min-height: 70px; margin-bottom: 6px; }
+  .sas input:focus, .sas textarea:focus { outline: 2px solid var(--sas-ochre); outline-offset: 1px; }
   .sas .idea { margin: 4px 0; font-size: 14px; }
-  .sas .status { opacity: .75; font-size: 13px; min-height: 1.2em; }
+  .sas .status { color: var(--sas-muted); font-size: 13px; min-height: 1.2em; }
+  @media (prefers-reduced-motion: reduce) {
+    .sas .clock.urgent, .sas .timebar.urgent i { animation: none; }
+  }
 `;
 
 export function mount(root, api) {
   let dead = false;
   let view = null;
   let timing = false;
-  let remain = 0;
+  let deadline = 0;
+  let leftMs = 0;
+  let turnMs = 0;
+  let frozenMs = null;
   let timerKey = '';
+  let alertMsg = '';
   let filingStatus = '';
   let loadingFor = null;
   let panelKey = '';
@@ -534,10 +739,16 @@ export function mount(root, api) {
     <div class="sas">
       <h2></h2>
       <p class="how">Two teams write two stories, a sentence at a time. Each team steers the stories toward their own secret theme.</p>
-      <div class="bar"><span class="phase"></span><span class="clock"></span></div>
-      <p class="notice"></p>
+      <div class="bar"><span class="phase"></span></div>
       <div class="stories" hidden></div>
-      <div class="panel"></div>
+      <div class="play">
+        <div class="timer" hidden>
+          <div class="clock-row"><span class="clock"></span><span class="clock-note"></span></div>
+          <div class="timebar"><i class="fill"></i></div>
+        </div>
+        <p class="notice"></p>
+        <div class="panel"></div>
+      </div>
       <div class="ideas" hidden>
         <p class="muted">Chat (Your Team Only)</p>
         <div class="ideas-list"></div>
@@ -553,7 +764,12 @@ export function mount(root, api) {
   const ui = {
     title: $('h2'),
     phase: $('.phase'),
+    play: $('.play'),
+    timer: $('.timer'),
     clock: $('.clock'),
+    clockNote: $('.clock-note'),
+    timebar: $('.timebar'),
+    fill: $('.fill'),
     notice: $('.notice'),
     stories: $('.stories'),
     panel: $('.panel'),
@@ -593,6 +809,19 @@ export function mount(root, api) {
   function setFiling(msg) {
     filingStatus = msg;
     if (view) ui.status.textContent = statusLine(view);
+  }
+
+  // A short-lived alert beside the text box: validation errors, refusals the
+  // hub routes back, and other one-off messages. Clears itself like DailyBraid.
+  function say(text) {
+    alertMsg = text || '';
+    if (view) ui.notice.textContent = alertMsg || view.notice || '';
+    if (!alertMsg) return;
+    api.setTimeout(() => {
+      if (alertMsg !== text) return;
+      alertMsg = '';
+      if (view) ui.notice.textContent = view.notice || '';
+    }, 4000);
   }
 
   // Requests to the archive time out, so a dead connection cannot leave the table waiting forever.
@@ -647,36 +876,88 @@ export function mount(root, api) {
   }
 
   // ----- clock (displayed only; the table keeps the time) -----
+  // A local deadline rather than a decrementing counter, so a throttled tab
+  // still shows the truth. Pausing freezes what is left; resuming continues it.
   function syncTimer(v) {
+    if (v.phase === 'paused') {
+      if (timing) {
+        frozenMs = Math.max(0, deadline - Date.now());
+        leftMs = frozenMs;
+        timing = false;
+      }
+      timerKey = 'paused';
+      return;
+    }
+    if (v.phase !== 'setup' && v.phase !== 'writing') {
+      timing = false;
+      frozenMs = null;
+      timerKey = v.phase;
+      return;
+    }
     const key = `${v.phase}:${v.round}`;
     if (key === timerKey) return;
+    const resuming = frozenMs !== null;
+    turnMs = (v.phase === 'setup' ? SETUP_SECONDS : WRITE_SECONDS) * 1000;
+    leftMs = resuming ? frozenMs : turnMs;
+    frozenMs = null;
+    deadline = Date.now() + leftMs;
     timerKey = key;
-    timing = v.phase === 'setup' || v.phase === 'writing';
-    remain = v.phase === 'setup' ? SETUP_SECONDS : WRITE_SECONDS;
-    autoSubmitted = false;
+    timing = true;
+    if (!resuming) autoSubmitted = false;
+  }
+
+  function fmtClock(ms) {
+    const secs = Math.ceil(ms / 1000);
+    return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
   }
 
   function drawClock() {
-    if (!timing) {
+    const paused = !!(view && view.phase === 'paused');
+    const show = timing || (paused && frozenMs !== null);
+    ui.timer.hidden = !show;
+    if (!show) {
       ui.clock.textContent = '';
       ui.clock.className = 'clock';
+      ui.clockNote.textContent = '';
+      ui.timebar.className = 'timebar';
+      ui.play.className = 'play';
       return;
     }
-    if (remain <= 0) {
-      ui.clock.textContent = 'Time is up. The writer should submit now.';
-      ui.clock.className = 'clock over';
+    const total = turnMs || 1;
+    const frac = Math.max(0, Math.min(1, leftMs / total));
+    if (ui.fill && ui.fill.style) ui.fill.style.width = `${(frac * 100).toFixed(2)}%`;
+    const urgent = timing && leftMs <= URGENT_MS;
+    ui.clock.className = urgent ? 'clock urgent' : 'clock';
+    ui.timebar.className = urgent ? 'timebar urgent' : 'timebar';
+    ui.play.className = urgent ? 'play urgent' : 'play';
+    if (paused) {
+      ui.clock.textContent = `⏸ ${fmtClock(leftMs)}`;
+      ui.clockNote.textContent = 'paused';
       return;
     }
-    const m = Math.floor(remain / 60);
-    const s = String(remain % 60).padStart(2, '0');
-    ui.clock.textContent = `⏱ ${m}:${s}`;
-    ui.clock.className = 'clock';
+    ui.clockNote.textContent = view && view.phase === 'setup'
+      ? 'the opening sentence'
+      : `sentence ${view ? view.round : ''} of ${view ? view.rounds : ''}`;
+    ui.clock.textContent = leftMs <= 0 ? 'Time is up' : fmtClock(leftMs);
+  }
+
+  // The clock running out submits for the writer, exactly as before.
+  function autoSubmit(v) {
+    if (v.phase === 'setup' && v.team >= 0 && !v.ownTheme) {
+      api.send({ a: 'theme', text: draft.theme || v.defaultTheme || 'Trust' });
+    }
+    if (v.isWriter && !v.wrote) {
+      const ta = (root.querySelector && root.querySelector('.panel textarea')) || null;
+      const val = ta ? ta.value : (draft.write || '');
+      const fallback = v.starter || 'The story took an unexpected turn.';
+      api.send({ a: 'write', text: coerceSentence(val, fallback) });
+    }
   }
 
   // ----- stories and ideas -----
   function renderStories(v) {
     const judging = !!v.judge && (v.phase === 'judging' || v.phase === 'verdict');
-    const show = judging || ['setup', 'writing', 'over'].includes(v.phase);
+    const show = judging || ['setup', 'writing', 'over', 'paused'].includes(v.phase);
     ui.stories.hidden = !show;
     if (!show) return;
     const hasTarget = !judging && (v.myStory === 0 || v.myStory === 1);
@@ -699,7 +980,9 @@ export function mount(root, api) {
   }
 
   function renderIdeas(v) {
-    const show = v.team >= 0 && (v.phase === 'setup' || v.phase === 'writing');
+    // One player per team leaves nobody to chat with: hide it in a 1v1.
+    const show = v.team >= 0 && v.players.length > 2
+      && (v.phase === 'setup' || v.phase === 'writing');
     ui.ideas.hidden = !show;
     if (!show) return;
     ui.ideasList.replaceChildren(...v.ideas.map((i) => para(`${nameOf(i.by)}: ${i.text}`, 'idea')));
@@ -720,9 +1003,10 @@ export function mount(root, api) {
       lastMine = mine;
     }
     const judgeState = v.judge ? `${v.judge.myVotes.join(',')}/${v.judge.voted.length}` : '';
+    const pausedSeats = v.paused ? v.paused.left.map((x) => x.id).join(',') : '';
     const key = [
       v.phase, v.round, v.team, v.isWriter, v.wrote, v.seated, v.themeSet.join(','), !!v.ownTheme,
-      mine, judgeState, v.players.length, !!api.isHost, (v.writers || []).join(','),
+      mine, judgeState, v.players.length, !!api.isHost, (v.writers || []).join(','), pausedSeats,
     ].join('|');
     if (key === panelKey) return;
     panelKey = key;
@@ -752,13 +1036,13 @@ export function mount(root, api) {
         ta.value = draft.write;
         ta.addEventListener('input', () => {
           draft.write = ta.value;
-          if (ui.notice.textContent) ui.notice.textContent = v.notice || '';
+          if (alertMsg) say('');
         });
         add(ta);
         button(label, () => {
           const check = oneSentence(ta.value);
           if (check.error) {
-            ui.notice.textContent = check.error;
+            say(check.error);
             return;
           }
           api.send({ a: 'write', text: check.text });
@@ -809,6 +1093,28 @@ export function mount(root, api) {
       text('Each story goes to the theme it drew more votes for. If the stories split evenly, total votes decide. If that is level too, it is a draw.', 'muted');
       if (api.isHost) button('Continue to setup', () => api.send({ a: 'beginSetup' }), 'primary');
       else text('Waiting for the host.', 'muted');
+    } else if (v.phase === 'paused' && v.paused) {
+      text('The table is paused. Nothing is lost: the stories and themes wait where they are.');
+      v.paused.left.forEach((x) => text(`${x.name} left the table.`));
+      const mine = v.paused.left.some((x) => x.id === (api.me && api.me.id));
+      const matches = v.paused.left.filter((x) => normName(x.name) === normName(api.me && api.me.name));
+      if (mine) {
+        button('I’m back', () => api.send({ a: 'reclaim', seat: api.me.id }), 'primary');
+      } else if (!v.seated) {
+        if (matches.length === 1) {
+          button(`Take ${matches[0].name}’s seat`, () => api.send({ a: 'reclaim', seat: matches[0].id }), 'primary');
+        } else if (!matches.length) {
+          text('If one of them was you, come back with the same name to take your seat.', 'muted');
+        } else {
+          text('More than one waiting seat has your name; the host can sort it out.', 'muted');
+        }
+      }
+      if (api.isHost) {
+        button('Continue without them', () => api.send({ a: 'resume' }), 'primary');
+        button('Back to lobby', () => api.send({ a: 'toLobby' }));
+      } else {
+        text('Waiting for the host to continue, or for the missing player to return.', 'muted');
+      }
     } else if (v.phase === 'setup') {
       text('Setup, three minutes. Each team seals a secret theme of a few words. Each team’s writer then writes the opening sentence of one story.');
       text(teamLine(0));
@@ -914,7 +1220,7 @@ export function mount(root, api) {
     view = v;
     syncTimer(v);
     ui.phase.textContent = phaseLabel(v);
-    ui.notice.textContent = v.notice || '';
+    ui.notice.textContent = alertMsg || v.notice || '';
     renderStories(v);
     renderIdeas(v);
     renderPanel(v);
@@ -924,26 +1230,20 @@ export function mount(root, api) {
   }
 
   api.setInterval(() => {
-    if (timing && remain > 0) {
-      remain -= 1;
-      if (remain === 0 && !autoSubmitted && view) {
+    if (dead || !view) return;
+    if (timing) {
+      leftMs = Math.max(0, deadline - Date.now());
+      if (leftMs <= 0 && !autoSubmitted) {
         autoSubmitted = true;
-        if (view.phase === 'setup' && view.team >= 0 && !view.ownTheme) {
-          api.send({ a: 'theme', text: draft.theme || view.defaultTheme || 'Trust' });
-        }
-        if (view.isWriter && !view.wrote) {
-          const ta = (root.querySelector && root.querySelector('.panel textarea')) || null;
-          const val = ta ? ta.value : (draft.write || '');
-          const fallback = view.starter || 'The story took an unexpected turn.';
-          api.send({ a: 'write', text: coerceSentence(val, fallback) });
-        }
+        autoSubmit(view);
       }
-      drawClock();
     }
-  }, 1000);
+    drawClock();
+  }, 100);
 
   return {
     update,
+    denied(text) { say(text || 'That move was refused.'); },
     destroy() { dead = true; },
   };
 }

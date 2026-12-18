@@ -666,7 +666,7 @@ const Engine = (function () {
 	Engine.load = function (basePath, size) {
 		if (loadPromise == null) {
 			loadPath = basePath;
-			loadPromise = (async()=>{const res=await fetch(loadPath+".wasm.gz",{credentials:"same-origin"});const ds=new DecompressionStream("gzip");const stream=ds.readable;const decoded=await new Response(stream).arrayBuffer();const instantiationResult=await WebAssembly.instantiate(decoded,getWasmImports());return instantiationResult;})();
+			loadPromise = (async()=>{const res=await fetch(loadPath+".wasm.gz",{credentials:"same-origin"});if(!res.ok)throw new Error(`${res.status} : ${res.url}`);const alreadyDecoded=res.headers.get("content-encoding")==="gzip";const body=alreadyDecoded?res.body:res.body.pipeThrough(new DecompressionStream("gzip"));return new Response(body,{headers:[["content-type","application/wasm"]]});})();
 			requestAnimationFrame(preloader.animateProgress);
 		}
 		return loadPromise;

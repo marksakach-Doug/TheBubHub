@@ -16,6 +16,7 @@ class El {
     this.children = [];
     this.listeners = {};
     this.className = '';
+    this.style = {};
     this.textContent = '';
     this.value = '';
     this.hidden = false;
@@ -193,6 +194,43 @@ test('a denied action leaves the UI in a sane state and is not applied', () => {
   clients.p3.api.send({ a: 'write', text: 'Out of turn.' });
   assert.equal(state.stories[0].length, 0);
   assert.ok(denials.some((d) => /Only Ann/.test(d)));
+});
+
+test('a paused table shows the pause and the host can continue without the leaver', () => {
+  globalThis.BUB_STORY_ARCHIVE = '';
+  state = game.init({ atTable: rosterFor().map((p) => ({ id: p.id, name: p.name, host: p.host })) });
+  denials.length = 0;
+  for (const id of Object.keys(NAMES)) makeClient(id);
+  publish();
+  press('p1', 'Start (4 at the table)');
+  type('p1', '.panel textarea', 'The door creaked open.');
+  press('p1', 'Write the opening sentence');
+  type('p2', '.panel textarea', 'A bell rang far away.');
+  press('p2', 'Write the opening sentence');
+  type('p1', '.panel input', 'Trust');
+  press('p1', 'Seal theme');
+  type('p2', '.panel input', 'Betrayal');
+  press('p2', 'Seal theme');
+  assert.equal(state.phase, 'writing');
+  state = game.prune(state, 'p4');
+  publish();
+  assert.equal(state.phase, 'paused');
+  assert.match(panelText('p1'), /Continue without them/);
+  assert.match(panelText('p1'), /Di left the table/);
+  press('p1', 'Continue without them');
+  assert.equal(state.phase, 'writing');
+  assert.deepEqual(denials, []);
+});
+
+test('the chat panel is hidden when each team has one player', () => {
+  globalThis.BUB_STORY_ARCHIVE = '';
+  Object.keys(clients).forEach((k) => delete clients[k]);
+  const two = rosterFor().slice(0, 2);
+  state = game.init({ atTable: two.map((p) => ({ id: p.id, name: p.name, host: p.host })) });
+  for (const p of two) makeClient(p.id);
+  publish();
+  press('p1', 'Start (2 at the table)');
+  assert.equal(clients.p1.root.querySelector('.ideas').hidden, true, 'no team chat in a 1v1');
 });
 
 // ---------- runner ----------

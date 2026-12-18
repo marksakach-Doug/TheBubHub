@@ -290,12 +290,69 @@ test('a malformed archive entry is not used for judging', () => {
 
 // ---------- leaving ----------
 
-test('prune: a team that empties abandons the game; nothing is filed', () => {
+// Four players in the writing phase, ready for a leave.
+function writingTable() {
+  let { st } = started(4);
+  st = run(st, 'p1', { a: 'write', text: 'The door creaked open.' });
+  st = run(st, 'p2', { a: 'write', text: 'A bell rang far away.' });
+  st = run(st, 'p1', { a: 'theme', text: 'Trust' });
+  st = run(st, 'p2', { a: 'theme', text: 'Betrayal' });
+  assert.equal(st.phase, 'writing');
+  return st;
+}
+
+test('prune: a leave during writing pauses the table and keeps every story', () => {
+  const s = writingTable();
+  const before = s.stories.map((x) => x.slice());
+  const paused = game.prune(s, 'p4');
+  assert.equal(paused.phase, 'paused');
+  assert.equal(paused.players.length, 4, 'the seat is held, not dropped');
+  assert.deepEqual(paused.stories, before);
+  assert.equal(game.project(paused, 'p1').paused.left[0].name, 'Di');
+  refused(paused, 'p1', { a: 'write', text: 'Too soon.' }, false, /paused/);
+  refused(paused, 'p3', { a: 'resume' }, false, /host/);
+  const resumed = run(paused, 'p1', { a: 'resume' }, true);
+  assert.equal(resumed.phase, 'writing', 'both teams still have a player');
+  assert.equal(resumed.players.length, 3);
+  assert.equal(resumed.round, paused.paused.round);
+});
+
+test('prune: the player who returns can take their seat back', () => {
+  const paused = game.prune(writingTable(), 'p4');
+  const back = run(paused, 'p4', { a: 'reclaim', seat: 'p4' });
+  assert.equal(back.phase, 'writing');
+  assert.equal(back.paused, null);
+  assert.equal(back.players.length, 4);
+});
+
+test('prune: a returning player with a new id reclaims the seat by name', () => {
+  const paused = game.prune(writingTable(), 'p4');
+  const named = (id, name) => ({ from: { id, name, host: false }, rng: Math.random });
+  const wrong = game.reduce(paused, { a: 'reclaim', seat: 'p4' }, named('px', 'Someone'));
+  assert.match(wrong.error, /belongs to someone else/);
+  const back = game.reduce(paused, { a: 'reclaim', seat: 'p4' }, named('px', 'Di'));
+  assert.ok(!back.error, `reclaim should succeed, got: ${back.error}`);
+  assert.equal(back.phase, 'writing');
+  assert.ok(back.players.includes('px'));
+  assert.ok(!back.players.includes('p4'));
+  assert.deepEqual(back.teams[1], ['p2', 'px']);
+});
+
+test('prune: continuing without the only player on a team abandons; nothing is filed', () => {
   const { st } = started(2);
-  const gone = game.prune(st, 'p1');
-  assert.equal(gone.phase, 'abandoned');
-  assert.match(gone.notice, /ran out of players/);
-  assert.equal(game.summarize(gone), null);
+  const paused = game.prune(st, 'p1');
+  assert.equal(paused.phase, 'paused');
+  const resumed = run(paused, 'p2', { a: 'resume' }, true);
+  assert.equal(resumed.phase, 'abandoned');
+  assert.match(resumed.notice, /ran out of players/);
+  assert.equal(game.summarize(resumed), null);
+});
+
+test('prune: a leave in the lobby just removes the player', () => {
+  const { st } = lobby(3);
+  const after = game.prune(st, 'p3');
+  assert.equal(after.phase, 'lobby');
+  assert.equal(after.players.length, 2);
 });
 
 test('prune: when the last unvoted player leaves, the judging reveals', () => {
